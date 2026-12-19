@@ -1,0 +1,45 @@
+{
+    "schemaVersion": 1,
+    "name": "Sandia Stages 2025 SRs",
+    "basedOn": "CARS 2025",
+    "description": "A club event's Supplementary Regulations, adapted from the CARS rules.",
+    "citations": [
+        {
+            "document": "Sandia Stages Supplementary Regulations",
+            "edition": "2025",
+            "articles": ["7.2", "7.3"],
+            "note": "Early check-in at the end of each day; 30 min lateness per day."
+        }
+    ],
+    "caveats": ["Bulletin 2 may change the service-out times."],
+    "timing": { "resolution": "minute", "rounding": "truncate" },
+    "penalties": {
+        "earlySecondsPerMinute": 60,
+        "lateSecondsPerMinute": 10,
+        "byControlType": {
+            "service_out": {
+                "earlySecondsPerMinute": 60,
+                "lateSecondsPerMinute": 10,
+                "countsTowardsMaxLateness": false,
+                "description": "Leaving service late is penalised but does not count towards the limit."
+            }
+        }
+    },
+    "maxLateness": [{ "minutes": 30, "scope": "day" }, { "minutes": 15, "scope": "control" }],
+    "maxEarliness": [{ "minutes": 10, "scope": "day", "consequence": "penalty" }],
+    "earlyArrival": {
+        "permittedAt": [
+            { "controlTypes": ["mtc_in"], "position": "day_end", "requiresAuthorisation": false }
+        ],
+        "recordedTime": "due",
+        "countsTowardsMaxEarliness": false
+    },
+    "stages": {
+        "startGapMinutes": 2,
+        "nextTargetFrom": "later_of_bogey_and_finish",
+        "overrunCountsTowardsMaxLateness": true
+    },
+    "extensions": {
+        "grip-note": { "basedOnPreset": "cars" }
+    }
+}

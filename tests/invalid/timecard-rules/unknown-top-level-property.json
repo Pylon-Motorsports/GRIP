@@ -1,0 +1,10 @@
+{
+    "description": "App-specific data goes under extensions, not new top-level keys.",
+    "instance": {
+        "schemaVersion": 1,
+        "name": "R",
+        "penalties": { "earlySecondsPerMinute": 60, "lateSecondsPerMinute": 10 },
+        "maxLateness": [{ "minutes": 30, "scope": "leg" }],
+        "presetId": "cars"
+    }
+}

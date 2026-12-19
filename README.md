@@ -32,13 +32,29 @@ Per-stage organisational details, the geographic side of a stage: start and fini
 - **`route`**: the course as an ordered polyline of WGS84 points from start to finish, following the road. Pace-note `indexOdo` distances are measured along it, so two devices reading the same notes read the same distance at the same corner.
 - **`speedLimits`**: limits between a `start` and an `end` point on the road, valid in either direction. **`defaultSpeedLimits`** cover the whole stage wherever no `speedLimits` entry applies. Both take an optional **`appliesDuring`** (`recce`, `transit`, `competition`; omitted = always), so a regulations' recce limit and a village's permanent limit can sit side by side. Where several limits apply, a section limit replaces the default and the lowest section limit wins.
 
+### `timecard-rules.schema.json`
+How a stage rally's time controls are scored, as data rather than code, so a rulebook or one event's Supplementary Regulations can be shipped, edited and shared:
+
+- **`penalties`**: seconds per whole minute early and late, with optional overrides **`byControlType`** (`tc`, `mtc_in` / `mtc_out`, `stage_start` / `stage_finish`, `regroup_in` / `regroup_out`, `service_in` / `service_out`, `parc_ferme_in` / `parc_ferme_out`, …; the same vocabulary as event-details `timeControl.kind`). At an out control the override scores the departure against the assigned out time; an out control without one is not scored.
+- **`maxLateness`**: one or more limits, each `{ minutes, scope }`, where `scope` says where the count restarts (`control` for any single target time, `section`, `leg`, `overnight_regroup`, `day`, `event`). Exceeding any of them (strictly over) excludes the crew. `capsLatePenalty` caps the total late penalty at the limit's value (FIA 45.1).
+- **`maxEarliness`**: the same shape, with the `consequence` if the rules give one.
+- **`timing`**: `resolution` (minute, second, tenth) and `rounding`. `truncate` at minute resolution is the "in the minute" rule: due 10:25 is on time from 10:25:00 to 10:25:59.
+- **`earlyArrival`**: where checking in early is allowed (`permittedAt`: control types and/or the end of a section, leg, day or the event, and whether the event's regulations must authorise it), the time then written on the card (`due` or `actual`), and whether it counts towards maxEarliness.
+- **`stages`**: the gap from the TC to the stage start, what the next target runs from (`stage_start`, `later_of_bogey_and_finish`, `finish`), and whether stage time over the bogey counts towards lateness.
+- **`name`**, **`governingBody`**, **`edition`**, **`basedOn`**, **`citations`** and **`caveats`** say where the rules come from and what to check.
+
+An event header carries its rules as `event.timecardRules`. Regularity (TSD) scoring is not covered yet; it will be an additional optional section.
+
 ### Bundling one stage in one file
-A stage's documents can travel together as `{ "notes": <pace-note>, "geometry": <stage-geometry>, "eventDetails": <event-details> }`, every member optional except `notes`. Consumers that only understand pace notes read `notes` and ignore the rest.
+A stage's documents can travel together as `{ "notes": <pace-note>, "geometry": <stage-geometry>, "eventDetails": <event-details>, "event": <event> }`, every member optional except `notes`. Consumers that only understand pace notes read `notes` and ignore the rest. `event` carries the event header, including its `timecardRules`, so the rules travel with the notes.
 
 ## Presets
 
 ### `presets/classic-rally.field-config.json`
 A starter field-config that reproduces the historical eight-column pace-note vocabulary (`caution`, `direction`, `severity`, `duration`, `decorator`, `link`, `linkDecorator`, `notes`, `linkNotes`). Use it as-is by inlining it under `fieldConfig` in your pace-note documents, or fork it as the starting point for a rally with custom shorthand. Chip vocabularies are example starters — prune or extend per crew.
+
+### `presets/*.timecard-rules.json`
+Timecard rules of four governing bodies, each with its citations and caveats: `fia-wrc` (FIA WRC Sporting Regulations 2025, Art. 44-45), `ara` (ARA Rally Competition Rules 2023), `motorsport-uk` (Motorsport UK Yearbook 2022, R307-R350) and `cars` (CARS Rule Book 2025, NRR 15-16). They are a starting point: the event's Supplementary Regulations always win. Copy one, set `basedOn` to its `name`, and change what the regulations change. [`samples/timecard-rules.sample.json`](samples/timecard-rules.sample.json) is such a variation; [`samples/event-timecard-rules.sample.json`](samples/event-timecard-rules.sample.json) carries rules inline on an event.
 
 ## Sample: pace notes
 

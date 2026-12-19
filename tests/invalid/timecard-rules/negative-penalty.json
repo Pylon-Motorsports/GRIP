@@ -1,0 +1,9 @@
+{
+    "description": "Penalties are seconds per minute, never negative (a bonus for lateness).",
+    "instance": {
+        "schemaVersion": 1,
+        "name": "R",
+        "penalties": { "earlySecondsPerMinute": 60, "lateSecondsPerMinute": -10 },
+        "maxLateness": [{ "minutes": 30, "scope": "leg" }]
+    }
+}

@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft-07/schema#",
     "$id": "https://raw.githubusercontent.com/Pylon-Motorsports/GRIP/main/event.schema.json",
     "title": "GripEvent",
-    "description": "Thin event header — minimal organisational data identifying a motorsport event. Per-stage logistics (start/finish lines, time controls, speed limits, staging) live in event-details documents; per-stage geometry in stage-geometry; per-stage driver notes in pace-note. App-specific data lives under namespaced `extensions` objects on the top-level event.",
+    "description": "Thin event header — minimal organisational data identifying a motorsport event. How time controls are scored lives in timecardRules (timecard-rules schema). Per-stage logistics (start/finish lines, time controls, speed limits, staging) live in event-details documents; per-stage geometry in stage-geometry; per-stage driver notes in pace-note. App-specific data lives under namespaced `extensions` objects on the top-level event.",
     "type": "object",
     "additionalProperties": false,
     "required": ["schemaVersion", "name", "date"],
@@ -52,6 +52,10 @@
         "venue": {
             "type": ["string", "null"],
             "description": "Free-text name of the venue or region (e.g. 'Sandia Mountains, NM')."
+        },
+        "timecardRules": {
+            "description": "How the event's time controls are scored: a governing body's rules (see presets/*.timecard-rules.json) or the event's own Supplementary Regulations.",
+            "$ref": "https://raw.githubusercontent.com/Pylon-Motorsports/GRIP/main/timecard-rules.schema.json"
         },
         "id": {
             "type": "string",

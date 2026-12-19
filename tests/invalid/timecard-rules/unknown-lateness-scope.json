@@ -1,0 +1,9 @@
+{
+    "description": "A lateness limit's scope comes from a fixed vocabulary (control, section, leg, overnight_regroup, day, event).",
+    "instance": {
+        "schemaVersion": 1,
+        "name": "R",
+        "penalties": { "earlySecondsPerMinute": 60, "lateSecondsPerMinute": 10 },
+        "maxLateness": [{ "minutes": 30, "scope": "week" }]
+    }
+}

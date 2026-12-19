@@ -1,0 +1,10 @@
+{
+    "description": "The time recorded for an allowed early arrival is either the due time or the actual time.",
+    "instance": {
+        "schemaVersion": 1,
+        "name": "R",
+        "penalties": { "earlySecondsPerMinute": 60, "lateSecondsPerMinute": 10 },
+        "maxLateness": [{ "minutes": 30, "scope": "leg" }],
+        "earlyArrival": { "recordedTime": "requested" }
+    }
+}

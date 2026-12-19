@@ -1,0 +1,273 @@
+{
+    "$schema": "https://json-schema.org/draft-07/schema#",
+    "$id": "https://raw.githubusercontent.com/Pylon-Motorsports/GRIP/main/timecard-rules.schema.json",
+    "title": "GripTimecardRules",
+    "description": "How a stage rally's time controls are scored: penalties for early and late arrival (per control type), the maximum lateness before exclusion (OTL) and where it restarts, the 'in the minute' rule, when early arrival is allowed, and how special stages feed the next due time. A rulebook (FIA, a national body) or one event's Supplementary Regulations can each be written as one document; presets/*.timecard-rules.json hold the governing bodies' rules with citations. Times are on the official rally clock. Regularity (TSD) scoring is not covered yet: it will be an additional optional section, so documents written today stay valid. App-specific data lives under namespaced `extensions` objects.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["schemaVersion", "name", "penalties", "maxLateness"],
+    "definitions": {
+        "extensions": {
+            "type": "object",
+            "description": "App-specific namespaced data. Keys are app slugs (kebab-case recommended, e.g. 'grip-note'); values are objects owned by that app.",
+            "additionalProperties": { "type": "object" }
+        },
+        "controlType": {
+            "type": "string",
+            "description": "Kind of control, the same vocabulary as event-details `timeControl.kind`. `tc`: an ordinary time control. `mtc_in` / `mtc_out`: main time controls at the start and end of a leg, section or the event. `stage_start` / `stage_finish` / `flying_finish` / `stop`: the special stage's own timing points. `regroup_in` / `regroup_out`, `service_in` / `service_out`, `parc_ferme_in` / `parc_ferme_out`: the controls either side of a regroup, service park or parc fermé. Out controls (`*_out`) release the crew at an assigned time.",
+            "enum": [
+                "tc",
+                "mtc_in",
+                "mtc_out",
+                "stage_start",
+                "stage_finish",
+                "flying_finish",
+                "stop",
+                "regroup_in",
+                "regroup_out",
+                "service_in",
+                "service_out",
+                "parc_ferme_in",
+                "parc_ferme_out",
+                "other"
+            ]
+        },
+        "citation": {
+            "type": "object",
+            "description": "Where a rule comes from.",
+            "additionalProperties": false,
+            "required": ["document"],
+            "properties": {
+                "document": {
+                    "type": "string",
+                    "description": "e.g. 'FIA World Rally Championship Sporting Regulations'."
+                },
+                "edition": { "type": ["string", "null"], "description": "e.g. '2025'." },
+                "url": { "type": ["string", "null"], "format": "uri" },
+                "articles": {
+                    "type": "array",
+                    "description": "Articles relied on, as the document numbers them, e.g. ['44', '45.1'].",
+                    "items": { "type": "string" }
+                },
+                "note": { "type": ["string", "null"] }
+            }
+        },
+        "controlPenalty": {
+            "type": "object",
+            "description": "Penalties at one control type, replacing the defaults in `penalties` for that type. At an out control (`*_out`) they apply to the departure against the assigned out time; an out control not listed in `byControlType` is not scored (the crew leaves at the assigned time).",
+            "additionalProperties": false,
+            "properties": {
+                "earlySecondsPerMinute": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Seconds of penalty per whole minute early."
+                },
+                "lateSecondsPerMinute": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Seconds of penalty per whole minute late."
+                },
+                "countsTowardsMaxLateness": {
+                    "type": "boolean",
+                    "description": "Whether late minutes here count towards `maxLateness`. Default true."
+                },
+                "description": { "type": ["string", "null"] },
+                "extensions": { "$ref": "#/definitions/extensions" }
+            }
+        },
+        "latenessLimit": {
+            "type": "object",
+            "description": "Lateness beyond which a crew is excluded (OTL, 'over time limit'). Exceeding means strictly over: exactly `minutes` late is still in. Lateness is whole minutes late at controls, never reduced by early arrival.",
+            "additionalProperties": false,
+            "required": ["minutes", "scope"],
+            "properties": {
+                "minutes": { "type": "integer", "minimum": 0 },
+                "scope": {
+                    "type": "string",
+                    "description": "What the minutes are counted over, i.e. where the count restarts. `control`: lateness at any one control (one target time). `section`: restarts at every regroup and main control. `leg`: restarts at the end of each leg. `overnight_regroup`: restarts only at overnight regroups. `day`: restarts each day. `event`: never restarts.",
+                    "enum": ["control", "section", "leg", "overnight_regroup", "day", "event"]
+                },
+                "capsLatePenalty": {
+                    "type": "boolean",
+                    "description": "The total late-arrival penalty accrued within the scope is capped at the penalty for a lateness of `minutes` (FIA WRC 45.1). Default false."
+                },
+                "description": { "type": ["string", "null"] }
+            }
+        },
+        "earlinessLimit": {
+            "type": "object",
+            "description": "Maximum cumulative earliness (minutes early at controls) within a scope.",
+            "additionalProperties": false,
+            "required": ["minutes", "scope"],
+            "properties": {
+                "minutes": { "type": "integer", "minimum": 0 },
+                "scope": {
+                    "type": "string",
+                    "enum": ["control", "section", "leg", "overnight_regroup", "day", "event"]
+                },
+                "consequence": {
+                    "type": "string",
+                    "description": "What exceeding it leads to, if the rules say. `unstated`: the rules set the limit but not the consequence.",
+                    "enum": ["exclusion", "penalty", "unstated"]
+                },
+                "description": { "type": ["string", "null"] }
+            }
+        },
+        "earlyArrivalPermission": {
+            "type": "object",
+            "description": "Where a crew may check in early without penalty. Both `controlTypes` and `position` narrow it; with neither, any control.",
+            "additionalProperties": false,
+            "required": ["requiresAuthorisation"],
+            "properties": {
+                "controlTypes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": { "$ref": "#/definitions/controlType" }
+                },
+                "position": {
+                    "type": "string",
+                    "description": "Which controls of that type: `any`, or only the one ending a section, leg, day or the event.",
+                    "enum": ["any", "section_end", "leg_end", "day_end", "event_end"]
+                },
+                "requiresAuthorisation": {
+                    "type": "boolean",
+                    "description": "True when the rules only let the event's regulations or a bulletin allow it; false when the rules allow it outright."
+                },
+                "description": { "type": ["string", "null"] }
+            }
+        }
+    },
+    "properties": {
+        "schemaVersion": {
+            "type": "integer",
+            "description": "Version of the timecard-rules schema this document conforms to.",
+            "const": 1
+        },
+        "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Crew-facing name, e.g. 'FIA WRC 2025' or 'Rallye du Var 2026 SRs'."
+        },
+        "governingBody": {
+            "type": ["string", "null"],
+            "description": "e.g. 'FIA', 'ARA', 'Motorsport UK', 'CARS'."
+        },
+        "edition": {
+            "type": ["string", "null"],
+            "description": "Edition of the rules, e.g. '2025'."
+        },
+        "basedOn": {
+            "type": ["string", "null"],
+            "description": "Name of the rules this document was adapted from (e.g. a preset's `name`), when it is a variation of them."
+        },
+        "description": {
+            "type": ["string", "null"],
+            "description": "One-line summary of the source, for display."
+        },
+        "citations": {
+            "type": "array",
+            "items": { "$ref": "#/definitions/citation" }
+        },
+        "caveats": {
+            "type": "array",
+            "description": "Crew-facing warnings about these rules, e.g. values the regulations may change or that could not be verified.",
+            "items": { "type": "string" }
+        },
+        "timing": {
+            "type": "object",
+            "description": "How a clock time is reduced to the time written on the card. Default: whole minutes, truncated.",
+            "additionalProperties": false,
+            "properties": {
+                "resolution": {
+                    "type": "string",
+                    "description": "Precision of times at time controls.",
+                    "enum": ["minute", "second", "tenth_second"]
+                },
+                "rounding": {
+                    "type": "string",
+                    "description": "`truncate`: drop the part below the resolution, so with minutes a crew due at 10:25 is on time from 10:25:00 to 10:25:59 (the 'in the minute' rule). `nearest`, `up`: round to the nearest, or up.",
+                    "enum": ["truncate", "nearest", "up"]
+                }
+            }
+        },
+        "penalties": {
+            "type": "object",
+            "description": "Penalties for arriving at a control before or after the due time. `diff` is the card time minus the due time, in whole units of `timing.resolution`.",
+            "additionalProperties": false,
+            "required": ["earlySecondsPerMinute", "lateSecondsPerMinute"],
+            "properties": {
+                "earlySecondsPerMinute": { "type": "number", "minimum": 0 },
+                "lateSecondsPerMinute": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "0 when lateness is not penalised (it can still count towards maxLateness)."
+                },
+                "byControlType": {
+                    "type": "object",
+                    "description": "Per-control-type penalties, keyed by control type.",
+                    "propertyNames": { "$ref": "#/definitions/controlType" },
+                    "additionalProperties": { "$ref": "#/definitions/controlPenalty" }
+                }
+            }
+        },
+        "maxLateness": {
+            "type": "array",
+            "description": "Lateness limits. Exceeding any one excludes the crew. A cumulative limit and a single-control limit (scope `control`) may both apply.",
+            "minItems": 1,
+            "items": { "$ref": "#/definitions/latenessLimit" }
+        },
+        "maxEarliness": {
+            "type": "array",
+            "description": "Earliness limits, if any.",
+            "items": { "$ref": "#/definitions/earlinessLimit" }
+        },
+        "earlyArrival": {
+            "type": "object",
+            "description": "Early check-in without penalty. Without this object, early arrival is penalised everywhere.",
+            "additionalProperties": false,
+            "properties": {
+                "permittedAt": {
+                    "type": "array",
+                    "items": { "$ref": "#/definitions/earlyArrivalPermission" }
+                },
+                "recordedTime": {
+                    "type": "string",
+                    "description": "The time written on the card for an allowed early arrival, from which the next target runs: the crew's `due` time or the `actual` time. Default `actual`.",
+                    "enum": ["due", "actual"]
+                },
+                "countsTowardsMaxEarliness": {
+                    "type": "boolean",
+                    "description": "Whether minutes of an allowed early arrival count towards maxEarliness. Default false."
+                }
+            }
+        },
+        "stages": {
+            "type": "object",
+            "description": "Special stages between time controls. Default: a 3-minute gap and the next target from the stage start, with no stage-time lateness.",
+            "additionalProperties": false,
+            "properties": {
+                "startGapMinutes": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Minutes from the check-in at the TC before a stage to the (provisional) stage start."
+                },
+                "nextTargetFrom": {
+                    "type": "string",
+                    "description": "What the next road section's target time runs from. `stage_start`: the stage's actual start. `later_of_bogey_and_finish`: the stage start plus its bogey (maximum) time, or the finish minute if later. `finish`: the finish minute.",
+                    "enum": ["stage_start", "later_of_bogey_and_finish", "finish"]
+                },
+                "overrunCountsTowardsMaxLateness": {
+                    "type": "boolean",
+                    "description": "Whether whole minutes of stage time over the bogey (maximum) time count towards maxLateness. Default false."
+                }
+            }
+        },
+        "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Optional stable identifier for implementations that need it."
+        },
+        "extensions": { "$ref": "#/definitions/extensions" }
+    }
+}

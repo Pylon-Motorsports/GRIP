@@ -125,7 +125,7 @@
         },
         "timeControl": {
             "type": "object",
-            "description": "A time-control point — crews must arrive within their target window. `targetTime` is null for 'as-you-arrive' controls.",
+            "description": "A time-control point — crews must arrive within their target window. `targetTime` is null for 'as-you-arrive' controls. `kind` is the control type the event's timecard rules (event `timecardRules`, timecard-rules schema) key their per-control penalties and early-arrival permissions on.",
             "additionalProperties": false,
             "required": ["name", "kind", "location"],
             "properties": {
@@ -134,12 +134,18 @@
                     "type": "string",
                     "enum": [
                         "tc",
+                        "mtc_in",
+                        "mtc_out",
                         "stage_start",
                         "stage_finish",
                         "flying_finish",
                         "stop",
+                        "regroup_in",
+                        "regroup_out",
                         "service_in",
                         "service_out",
+                        "parc_ferme_in",
+                        "parc_ferme_out",
                         "other"
                     ]
                 },

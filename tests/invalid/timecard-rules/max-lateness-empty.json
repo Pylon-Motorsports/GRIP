@@ -1,0 +1,9 @@
+{
+    "description": "maxLateness needs at least one limit.",
+    "instance": {
+        "schemaVersion": 1,
+        "name": "R",
+        "penalties": { "earlySecondsPerMinute": 60, "lateSecondsPerMinute": 10 },
+        "maxLateness": []
+    }
+}

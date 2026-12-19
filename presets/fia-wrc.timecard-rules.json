@@ -1,0 +1,52 @@
+{
+    "schemaVersion": 1,
+    "name": "FIA WRC 2025",
+    "governingBody": "FIA",
+    "edition": "2025",
+    "description": "FIA WRC Sporting Regulations 2025, Art. 44 (Time Controls) and 45 (Max Lateness).",
+    "citations": [
+        {
+            "document": "FIA World Rally Championship Sporting Regulations",
+            "edition": "2025 (16 Dec 2024)",
+            "url": "https://www.fia.com/sites/default/files/2025_wrc_sr_december_16_2024_v7_final_version3_to_publish_0.pdf",
+            "articles": ["44", "45", "59.2.4"]
+        }
+    ],
+    "caveats": [
+        "Always check the event's Supplementary Regulations: they win over these rules.",
+        "FIA Regional, ERC and national regulations derived from the FIA's are assumed to follow WRC Art. 44-45. This is unverified."
+    ],
+    "timing": { "resolution": "minute", "rounding": "truncate" },
+    "penalties": {
+        "earlySecondsPerMinute": 60,
+        "lateSecondsPerMinute": 10
+    },
+    "maxLateness": [
+        {
+            "minutes": 30,
+            "scope": "overnight_regroup",
+            "capsLatePenalty": true,
+            "description": "45.1: accumulated lateness over 30 min in all the sections between two overnight regroups. The total late penalty is that for 30 min."
+        },
+        {
+            "minutes": 30,
+            "scope": "control",
+            "description": "45.1: lateness over 30 min on any individual target time."
+        }
+    ],
+    "earlyArrival": {
+        "permittedAt": [
+            {
+                "requiresAuthorisation": true,
+                "description": "44.2.11: where the Supplementary Regulations or a bulletin allow it; flexi-service (59.2.4)."
+            }
+        ],
+        "recordedTime": "actual",
+        "countsTowardsMaxEarliness": false
+    },
+    "stages": {
+        "startGapMinutes": 3,
+        "nextTargetFrom": "stage_start",
+        "overrunCountsTowardsMaxLateness": false
+    }
+}
