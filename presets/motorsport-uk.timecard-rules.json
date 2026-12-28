@@ -1,0 +1,63 @@
+{
+    "schemaVersion": 1,
+    "name": "Motorsport UK 2022",
+    "governingBody": "Motorsport UK",
+    "edition": "2022",
+    "description": "Motorsport UK Yearbook 2022, R307-R350 (31.2 time controls, 32.13 charts). Late penalty applies only if the SRs say so.",
+    "citations": [
+        {
+            "document": "Motorsport UK Yearbook, Specific Regulations for Rallying (R)",
+            "edition": "2022",
+            "url": "https://www.motorsportuk.org/wp-content/uploads/2021/12/307-350-Rallying-R-2.pdf",
+            "articles": ["30.2", "30.3.3", "31.1.3", "31.2", "32.13"]
+        }
+    ],
+    "caveats": [
+        "Always check the event's Supplementary Regulations: they win over these rules.",
+        "Lateness is penalised (10 s per minute, Chart 32.13(i)) only if the Supplementary Regulations say so; otherwise it only counts towards the limit.",
+        "The Main Control OUT penalty of 10 s per minute (Chart 32.13(j)) comes from a chart whose columns were misaligned in the extracted text.",
+        "The 2022 edition is not the current Yearbook.",
+        "A stage's Target Time is its Stage Maximum (31.2.3): enter the Stage Maximum as the stage's bogey time."
+    ],
+    "timing": { "resolution": "minute", "rounding": "truncate" },
+    "penalties": {
+        "earlySecondsPerMinute": 60,
+        "lateSecondsPerMinute": 0,
+        "byControlType": {
+            "mtc_out": {
+                "earlySecondsPerMinute": 10,
+                "lateSecondsPerMinute": 10,
+                "countsTowardsMaxLateness": true,
+                "description": "31.2.9, Chart 32.13(j): the difference between the due start from a Main Control (Out) and the actual start counts towards lateness and is penalised."
+            }
+        }
+    },
+    "maxLateness": [
+        {
+            "minutes": 30,
+            "scope": "section",
+            "description": "31.2.5, 31.2.10: counted from the previous Main Control; crews start the next section with zero lateness after a regroup."
+        }
+    ],
+    "earlyArrival": {
+        "permittedAt": [
+            {
+                "position": "day_end",
+                "requiresAuthorisation": true,
+                "description": "30.3.3: at the end of a day, if the Supplementary Regulations authorise it."
+            },
+            {
+                "position": "event_end",
+                "requiresAuthorisation": true,
+                "description": "30.3.3: at the end of the rally, if the Supplementary Regulations authorise it."
+            }
+        ],
+        "recordedTime": "due",
+        "countsTowardsMaxEarliness": false
+    },
+    "stages": {
+        "startGapMinutes": 3,
+        "nextTargetFrom": "finish",
+        "overrunCountsTowardsMaxLateness": true
+    }
+}

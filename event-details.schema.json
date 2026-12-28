@@ -1,0 +1,298 @@
+{
+    "$schema": "https://json-schema.org/draft-07/schema#",
+    "$id": "https://raw.githubusercontent.com/Pylon-Motorsports/GRIP/main/event-details.schema.json",
+    "title": "GripEventDetails",
+    "description": "Per-stage organisational details for one stage of a motorsport event, transmitted from event control to in-car devices — start line, finish line, the course line (route), speed limits (for recce, the liaison/transit, or both), staging areas (parc fermé, pre-stage holds), time controls, free-text transit instructions, discrete course markers (e.g. rallyX cones with pass-side), and continuous course boundaries (e.g. paved racetrack edges or cone-free rallyX boundary tape). Distinct from stage-geometry (the physical shape of the timed stage) and pace-note (driver shorthand). References its parent event by natural key.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["schemaVersion", "event", "stage"],
+    "definitions": {
+        "extensions": {
+            "type": "object",
+            "description": "App-specific namespaced data. Keys are app slugs (kebab-case recommended); values are objects owned by that app.",
+            "additionalProperties": { "type": "object" }
+        },
+        "geoPoint": {
+            "type": "object",
+            "description": "WGS84 geographic position. Latitude in degrees [-90, 90], longitude in degrees [-180, 180]. Altitude in metres above the ellipsoid; null when not known.",
+            "additionalProperties": false,
+            "required": ["lat", "lon"],
+            "properties": {
+                "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+                "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+                "altMeters": { "type": ["number", "null"] }
+            }
+        },
+        "controlLine": {
+            "type": "object",
+            "description": "A geographic line crossing the road, defined by two end points (typically the two sides of the road surface) plus optional free-text description. Used for startLine / finishLine and for any user-defined crossings consumers (like stage-geometry) may want to reference.",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": {
+                "from": { "$ref": "#/definitions/geoPoint" },
+                "to": { "$ref": "#/definitions/geoPoint" },
+                "description": { "type": ["string", "null"] },
+                "extensions": { "$ref": "#/definitions/extensions" }
+            }
+        },
+        "appliesDuring": {
+            "type": "array",
+            "description": "When a speed limit is in force: `recce` (crews driving the stage roads before the event to write pace notes), `transit` (the liaison/road sections between controls), `competition` (on the stage while it is run). Omitted: at all times.",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "enum": ["recce", "transit", "competition"] }
+        },
+        "speedLimit": {
+            "type": "object",
+            "description": "A speed limit applying from `start` to `end` along the route, in either direction of travel. Use multiple speedLimit entries for sections with different limits. Where it is in force it replaces any defaultSpeedLimits entry for the same time; where several overlap, the lowest applies. `start` and `end` are points on the road, not a line across it: consumers without a route line typically treat a vehicle as inside from passing near one end until passing near the other.",
+            "additionalProperties": false,
+            "required": ["limitKilometresPerHour", "start", "end"],
+            "properties": {
+                "limitKilometresPerHour": { "type": "integer", "minimum": 0 },
+                "start": { "$ref": "#/definitions/geoPoint" },
+                "end": { "$ref": "#/definitions/geoPoint" },
+                "appliesDuring": { "$ref": "#/definitions/appliesDuring" },
+                "description": {
+                    "type": ["string", "null"],
+                    "description": "Crew-facing label, e.g. 'Through the village'."
+                },
+                "extensions": { "$ref": "#/definitions/extensions" }
+            }
+        },
+        "defaultSpeedLimit": {
+            "type": "object",
+            "description": "A speed limit for the whole stage, wherever no speedLimit entry in force at the same time applies (e.g. the regulations' recce limit).",
+            "additionalProperties": false,
+            "required": ["limitKilometresPerHour"],
+            "properties": {
+                "limitKilometresPerHour": { "type": "integer", "minimum": 0 },
+                "appliesDuring": { "$ref": "#/definitions/appliesDuring" },
+                "description": { "type": ["string", "null"] },
+                "extensions": { "$ref": "#/definitions/extensions" }
+            }
+        },
+        "route": {
+            "type": "object",
+            "description": "The stage's course as an ordered polyline from the start control to the finish control, following the road. Distances along the stage (pace-note `indexOdo`) are measured along this line, so every party reads the same distance at the same corner.",
+            "additionalProperties": false,
+            "required": ["points"],
+            "properties": {
+                "points": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": { "$ref": "#/definitions/geoPoint" },
+                    "description": "Ordered polyline, start first."
+                },
+                "lengthMeters": {
+                    "type": ["number", "null"],
+                    "minimum": 0,
+                    "description": "Optional length of the polyline in metres, as the producer measured it. Informational: consumers should measure the points themselves."
+                },
+                "source": {
+                    "type": ["string", "null"],
+                    "description": "Optional free-text origin of the line, e.g. 'osm' (routed on OpenStreetMap roads), 'gpx' (an organiser's track), 'recorded' (driven)."
+                },
+                "description": { "type": ["string", "null"] },
+                "extensions": { "$ref": "#/definitions/extensions" }
+            }
+        },
+        "stagingArea": {
+            "type": "object",
+            "description": "A geographic area where cars gather (pre-stage hold, parc fermé, service in/out, regroup, refuel).",
+            "additionalProperties": false,
+            "required": ["name", "kind", "location"],
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "description": "Crew-facing label, e.g. 'Pre-stage SS1' or 'Service A'."
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "pre_stage",
+                        "parc_ferme",
+                        "service_in",
+                        "service_out",
+                        "regroup",
+                        "refuel",
+                        "other"
+                    ]
+                },
+                "location": { "$ref": "#/definitions/geoPoint" },
+                "description": { "type": ["string", "null"] },
+                "extensions": { "$ref": "#/definitions/extensions" }
+            }
+        },
+        "timeControl": {
+            "type": "object",
+            "description": "A time-control point — crews must arrive within their target window. `targetTime` is null for 'as-you-arrive' controls. `kind` is the control type the event's timecard rules (event `timecardRules`, timecard-rules schema) key their per-control penalties and early-arrival permissions on.",
+            "additionalProperties": false,
+            "required": ["name", "kind", "location"],
+            "properties": {
+                "name": { "type": "string", "description": "e.g. 'TC1' or 'TC2A'." },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "tc",
+                        "mtc_in",
+                        "mtc_out",
+                        "stage_start",
+                        "stage_finish",
+                        "flying_finish",
+                        "stop",
+                        "regroup_in",
+                        "regroup_out",
+                        "service_in",
+                        "service_out",
+                        "parc_ferme_in",
+                        "parc_ferme_out",
+                        "other"
+                    ]
+                },
+                "location": { "$ref": "#/definitions/geoPoint" },
+                "targetTime": {
+                    "type": ["string", "null"],
+                    "format": "date-time",
+                    "description": "ISO 8601 UTC target arrival time. Null for 'as-arrived' or unscheduled controls."
+                },
+                "extensions": { "$ref": "#/definitions/extensions" }
+            }
+        },
+        "transitInstruction": {
+            "type": "object",
+            "description": "A turn-by-turn instruction for the liaison/transit before or after the timed stage. Free-text with an optional geographic anchor and optional cumulative distance.",
+            "additionalProperties": false,
+            "required": ["instruction"],
+            "properties": {
+                "location": { "$ref": "#/definitions/geoPoint" },
+                "distanceMeters": {
+                    "type": ["number", "null"],
+                    "minimum": 0,
+                    "description": "Optional cumulative distance from the start of this transit leg, in metres."
+                },
+                "instruction": { "type": "string" },
+                "extensions": { "$ref": "#/definitions/extensions" }
+            }
+        },
+        "courseMarker": {
+            "type": "object",
+            "description": "A physical marker along the course (cone, gate post, flag, etc.) with an optional pass-side rule. For paired markers that the car must drive between (e.g. a gate), use a `controlLine` instead.",
+            "additionalProperties": false,
+            "required": ["location"],
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "description": "Optional crew-facing label, e.g. 'Cone 12' or 'Slalom 1'."
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": ["cone", "post", "flag", "barrier", "other"]
+                },
+                "passSide": {
+                    "type": "string",
+                    "enum": ["left", "right", "either"],
+                    "description": "Which side of the marker the car must pass on, from the driver's perspective. Omit when the marker is purely informational and carries no pass-side constraint."
+                },
+                "location": { "$ref": "#/definitions/geoPoint" },
+                "radiusMeters": {
+                    "type": ["number", "null"],
+                    "minimum": 0,
+                    "description": "Optional radius in metres centred on `location`. Producers and consumers interpret this contextually — typically as an exclusion zone (combined with passSide) used for course-out detection, or as a 'this marker affects the area within radius' hint. Omit when no zone applies."
+                },
+                "description": { "type": ["string", "null"] },
+                "extensions": { "$ref": "#/definitions/extensions" }
+            }
+        },
+        "courseBoundary": {
+            "type": "object",
+            "description": "A continuous course boundary expressed as an ordered polyline of geoPoints. Use for paved-circuit track edges, cone-free rallyX boundary tape, or any other line-defined limit of the drivable area. Multiple boundary objects are normal — one per edge (e.g. left and right), or one per disjoint segment.",
+            "additionalProperties": false,
+            "required": ["points"],
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "description": "Optional crew-facing label, e.g. 'Outer track edge' or 'Right boundary'."
+                },
+                "side": {
+                    "type": "string",
+                    "enum": ["left", "right", "inner", "outer", "either"],
+                    "description": "Which side of the course this boundary defines. left/right are relative to the driver's forward direction (typical for point-to-point courses); inner/outer are relative to a closed lap (typical for racetracks)."
+                },
+                "points": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": { "$ref": "#/definitions/geoPoint" },
+                    "description": "Ordered polyline of geoPoints defining the boundary."
+                },
+                "closed": {
+                    "type": "boolean",
+                    "description": "True if the boundary forms a closed loop (the implicit segment from the last point back to the first is part of the boundary). Default false."
+                },
+                "description": { "type": ["string", "null"] },
+                "extensions": { "$ref": "#/definitions/extensions" }
+            }
+        }
+    },
+    "properties": {
+        "schemaVersion": {
+            "type": "integer",
+            "description": "Version of the event-details schema this document conforms to.",
+            "const": 1
+        },
+        "event": {
+            "type": "object",
+            "description": "Natural-key reference to the parent event header.",
+            "additionalProperties": false,
+            "required": ["name", "date"],
+            "properties": {
+                "name": { "type": "string" },
+                "date": { "type": "string", "format": "date" },
+                "id": { "type": "string", "format": "uuid" }
+            }
+        },
+        "stage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+                "name": { "type": "string" },
+                "id": { "type": "string", "format": "uuid" }
+            }
+        },
+        "startLine": { "$ref": "#/definitions/controlLine" },
+        "finishLine": { "$ref": "#/definitions/controlLine" },
+        "route": { "$ref": "#/definitions/route" },
+        "defaultSpeedLimits": {
+            "type": "array",
+            "description": "Whole-stage limits, at most one per time of use (e.g. 80 km/h during recce).",
+            "items": { "$ref": "#/definitions/defaultSpeedLimit" }
+        },
+        "speedLimits": {
+            "type": "array",
+            "items": { "$ref": "#/definitions/speedLimit" }
+        },
+        "stagingAreas": {
+            "type": "array",
+            "items": { "$ref": "#/definitions/stagingArea" }
+        },
+        "timeControls": {
+            "type": "array",
+            "items": { "$ref": "#/definitions/timeControl" }
+        },
+        "transitInstructions": {
+            "type": "array",
+            "items": { "$ref": "#/definitions/transitInstruction" }
+        },
+        "courseMarkers": {
+            "type": "array",
+            "description": "Ordered list of physical markers along the course. Array order is the sequence in which they are encountered.",
+            "items": { "$ref": "#/definitions/courseMarker" }
+        },
+        "courseBoundaries": {
+            "type": "array",
+            "description": "Continuous polyline boundaries that delimit the drivable area. One entry per distinct boundary (typically left + right for point-to-point; inner + outer for closed loops).",
+            "items": { "$ref": "#/definitions/courseBoundary" }
+        },
+        "extensions": { "$ref": "#/definitions/extensions" }
+    }
+}

@@ -98,7 +98,9 @@
                 { "value": "↑", "audible": "Up" },
                 { "value": "↓", "audible": "Down" },
                 { "value": "OC", "audible": "Off Camber" },
-                { "value": "?", "audible": "Maybe" }
+                { "value": "?", "audible": "Maybe" },
+                { "value": "VC", "audible": "Virtual Chicane" },
+                { "value": "SCZ", "audible": "Neutral Zone" }
             ]
         },
         {

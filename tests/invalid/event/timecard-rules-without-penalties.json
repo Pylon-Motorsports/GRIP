@@ -1,0 +1,13 @@
+{
+    "description": "An event's inline timecardRules is validated against timecard-rules.schema.json: penalties are required.",
+    "instance": {
+        "schemaVersion": 1,
+        "name": "E",
+        "date": "2025-08-11",
+        "timecardRules": {
+            "schemaVersion": 1,
+            "name": "R",
+            "maxLateness": [{ "minutes": 30, "scope": "leg" }]
+        }
+    }
+}

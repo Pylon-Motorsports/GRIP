@@ -1,0 +1,22 @@
+{
+    "schemaVersion": 1,
+    "name": "Rocky Mountain",
+    "date": "2025-08-11",
+    "endDate": "2025-08-12",
+    "discipline": "stage_rally",
+    "organizer": "Local Rally Club",
+    "venue": "Sandia Mountains, NM",
+    "timecardRules": {
+        "schemaVersion": 1,
+        "name": "ARA 2023",
+        "governingBody": "ARA",
+        "edition": "2023",
+        "penalties": { "earlySecondsPerMinute": 60, "lateSecondsPerMinute": 10 },
+        "maxLateness": [{ "minutes": 30, "scope": "leg" }],
+        "stages": {
+            "startGapMinutes": 3,
+            "nextTargetFrom": "later_of_bogey_and_finish",
+            "overrunCountsTowardsMaxLateness": true
+        }
+    }
+}

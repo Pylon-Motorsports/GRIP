@@ -1,0 +1,8 @@
+{
+    "description": "Every rulebook has a lateness limit: maxLateness is required.",
+    "instance": {
+        "schemaVersion": 1,
+        "name": "R",
+        "penalties": { "earlySecondsPerMinute": 60, "lateSecondsPerMinute": 10 }
+    }
+}

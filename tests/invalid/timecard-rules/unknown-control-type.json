@@ -1,0 +1,13 @@
+{
+    "description": "byControlType keys come from the control-type vocabulary shared with event-details; producers can't invent new ones.",
+    "instance": {
+        "schemaVersion": 1,
+        "name": "R",
+        "penalties": {
+            "earlySecondsPerMinute": 60,
+            "lateSecondsPerMinute": 10,
+            "byControlType": { "checkpoint": { "lateSecondsPerMinute": 5 } }
+        },
+        "maxLateness": [{ "minutes": 30, "scope": "leg" }]
+    }
+}

@@ -1,0 +1,57 @@
+{
+    "schemaVersion": 1,
+    "name": "ARA 2023",
+    "governingBody": "ARA",
+    "edition": "2023",
+    "description": "ARA Rally Competition Rules 2023, 5.3 (time control), 5.5-5.6 (max lateness/earliness). Newer editions not verified.",
+    "citations": [
+        {
+            "document": "American Rally Association Rally Competition Rules",
+            "edition": "2023",
+            "url": "https://www.americanrallyassociation.org/_files/ugd/f40cbe_5f13d073d54d439ca1252aea9cc4d689.pdf",
+            "articles": ["4.3.2", "4.4.2", "5.3", "5.5", "5.6", "6.8.3"]
+        }
+    ],
+    "caveats": [
+        "Always check the event's Supplementary Regulations: they win over these rules.",
+        "The 2024-2026 rules could not be checked. Re-check the 30 and 10 minute limits and the 10 s and 60 s penalties.",
+        "The rules set a maximum earliness but not what happens when it is exceeded."
+    ],
+    "timing": { "resolution": "minute", "rounding": "truncate" },
+    "penalties": {
+        "earlySecondsPerMinute": 60,
+        "lateSecondsPerMinute": 10
+    },
+    "maxLateness": [
+        {
+            "minutes": 30,
+            "scope": "leg",
+            "description": "5.5.1: maximum permitted lateness per leg, including stage time over the lateness (bogey) time."
+        }
+    ],
+    "maxEarliness": [
+        {
+            "minutes": 10,
+            "scope": "leg",
+            "consequence": "unstated",
+            "description": "5.6: per leg, for each minute of early arrival at time controls."
+        }
+    ],
+    "earlyArrival": {
+        "permittedAt": [
+            {
+                "controlTypes": ["mtc_in"],
+                "position": "leg_end",
+                "requiresAuthorisation": false,
+                "description": "4.3.2, 5.3.14: the final MTC of a leg. The actual time of check-in is recorded."
+            }
+        ],
+        "recordedTime": "actual",
+        "countsTowardsMaxEarliness": false
+    },
+    "stages": {
+        "startGapMinutes": 3,
+        "nextTargetFrom": "later_of_bogey_and_finish",
+        "overrunCountsTowardsMaxLateness": true
+    }
+}

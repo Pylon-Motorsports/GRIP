@@ -1,0 +1,71 @@
+{
+    "schemaVersion": 1,
+    "name": "CARS 2025",
+    "governingBody": "CARS",
+    "edition": "2025",
+    "description": "CARS Rule Book 2025, National Rally Regulations 15-16 (15.4 time controls, 15.5-15.6 limits).",
+    "citations": [
+        {
+            "document": "Canadian Association of Rallysport Rule Book, National Rally Regulations",
+            "edition": "2025",
+            "url": "https://carsrally.ca/wp-content/uploads/2015/09/CARS-2025-En-Rule-Book-Rev-0_w.pdf",
+            "articles": ["15.4", "15.5", "15.6"]
+        }
+    ],
+    "caveats": [
+        "Always check the event's Supplementary Regulations: they win over these rules.",
+        "15.5.7 counts early arrival at main time controls towards maximum earliness, while 15.4.11 enters the requested (due) time for an early crew. Both are followed literally.",
+        "The rules set a maximum earliness but not what happens when it is exceeded."
+    ],
+    "timing": { "resolution": "minute", "rounding": "truncate" },
+    "penalties": {
+        "earlySecondsPerMinute": 60,
+        "lateSecondsPerMinute": 10
+    },
+    "maxLateness": [
+        {
+            "minutes": 20,
+            "scope": "leg",
+            "description": "15.5.5, 15.6.1: per leg, including stage time over the lateness (bogey) time."
+        }
+    ],
+    "maxEarliness": [
+        {
+            "minutes": 10,
+            "scope": "leg",
+            "consequence": "unstated",
+            "description": "15.5.7: per leg, for each minute of early arrival at time controls and main time controls."
+        }
+    ],
+    "earlyArrival": {
+        "permittedAt": [
+            {
+                "controlTypes": ["mtc_in"],
+                "position": "leg_end",
+                "requiresAuthorisation": true
+            },
+            {
+                "controlTypes": ["mtc_in"],
+                "position": "section_end",
+                "requiresAuthorisation": true
+            },
+            {
+                "controlTypes": ["regroup_in"],
+                "requiresAuthorisation": true
+            },
+            {
+                "controlTypes": ["mtc_in"],
+                "position": "event_end",
+                "requiresAuthorisation": true,
+                "description": "15.4.11: the crew must request their correct time in, and that time is entered on the card."
+            }
+        ],
+        "recordedTime": "due",
+        "countsTowardsMaxEarliness": true
+    },
+    "stages": {
+        "startGapMinutes": 3,
+        "nextTargetFrom": "later_of_bogey_and_finish",
+        "overrunCountsTowardsMaxLateness": true
+    }
+}
